@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refugio — Tu espacio seguro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+
+  <!-- ════════════════════════════════════════════
+       PANTALLA DE BIENVENIDA (onboarding)
+       Solo se muestra la primera vez en la sesión
+  ════════════════════════════════════════════ -->
+  <div id="onboarding" class="onboarding-overlay">
+    <div class="onboarding-card">
+      <div class="onboarding-icon">🌿</div>
+      <h1 class="onboarding-title">Hola, bienvenid@ a<br/><em>Refugio</em></h1>
+      <p class="onboarding-subtitle">Un lugar tranquilo donde puedes descansar, hablar y sentirte acompañad@.</p>
+
+      <div class="form-group">
+        <label>¿Cómo te llamas?</label>
+        <input type="text" id="user-name-input" placeholder="Tu nombre..." maxlength="30" />
+      </div>
+
+      <div class="form-group">
+        <label>¿Cómo quieres llamar a tu compañer@?</label>
+        <input type="text" id="ai-name-input" placeholder="Luna, Sol, Kai..." maxlength="20" />
+      </div>
+
+      <div class="form-group">
+        <label>¿Qué personalidad prefieres?</label>
+        <div class="personality-grid">
+          <button class="personality-btn active" data-value="tranquila" title="Calmada y pausada">🌙 Tranquila</button>
+          <button class="personality-btn" data-value="motivadora" title="Energética y positiva">⚡ Motivadora</button>
+          <button class="personality-btn" data-value="divertida" title="Alegre y con humor">😄 Divertida</button>
+          <button class="personality-btn" data-value="neutra" title="Equilibrada y reflexiva">🍃 Neutra</button>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="start-btn">Entrar a mi refugio</button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════
+       APP PRINCIPAL
+  ════════════════════════════════════════════ -->
+  <div id="app" class="app hidden">
+
+    <!-- SIDEBAR / PANEL LATERAL -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">🌿 <span>Refugio</span></div>
+        <button class="sidebar-close" id="sidebar-close" aria-label="Cerrar panel">✕</button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-panel="chat">
+          <span class="nav-icon">💬</span>
+          <span>Chat</span>
+        </button>
+        <button class="nav-item" data-panel="music">
+          <span class="nav-icon">🎧</span>
+          <span>Sonidos</span>
+        </button>
+        <button class="nav-item" data-panel="breathe">
+          <span class="nav-icon">🌬️</span>
+          <span>Respiración</span>
+        </button>
+        <button class="nav-item" data-panel="diary">
+          <span class="nav-icon">📓</span>
+          <span>Mi diario</span>
+        </button>
+        <button class="nav-item" data-panel="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+
+      <!-- Frase calmante aleatoria en sidebar -->
+      <div class="calm-quote" id="calm-quote">
+        <p>"Cada momento que respiras es un nuevo comienzo."</p>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="theme-toggle" aria-label="Cambiar tema">
+          <span id="theme-icon">🌙</span> Modo oscuro
+        </button>
+      </div>
+    </aside>
+
+    <!-- OVERLAY para cerrar sidebar en móvil -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <button class="menu-btn" id="menu-btn" aria-label="Abrir menú">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-center">
+          <div class="ai-status">
+            <span class="status-dot"></span>
+            <span id="ai-display-name">Luna</span>
+          </div>
+        </div>
+        <button class="quotes-btn" id="quotes-btn" aria-label="Frase calmante" title="Frase del momento">✨</button>
+      </header>
+
+      <!-- ══ PANEL CHAT ══ -->
+      <section class="panel active" id="panel-chat">
+        <div class="chat-container">
+          <!-- Mensajes del chat -->
+          <div class="messages" id="messages">
+            <!-- Los mensajes se insertan dinámicamente desde JS -->
+          </div>
+
+          <!-- Botones rápidos de estado emocional -->
+          <div class="quick-actions" id="quick-actions">
+            <button class="quick-btn" data-msg="Estoy estresado/a y no sé cómo manejarlo">😤 Estoy estresad@</button>
+            <button class="quick-btn" data-msg="Estoy triste y me siento solo/a">😔 Estoy triste</button>
+            <button class="quick-btn" data-msg="Solo quiero hablar un rato contigo">💬 Solo quiero hablar</button>
+          </div>
+
+          <!-- Input de chat -->
+          <div class="chat-input-area">
+            <div class="input-wrapper">
+              <textarea
+                id="chat-input"
+                placeholder="Puedes contarme lo que quieras…"
+                rows="1"
+                maxlength="1000"
+                aria-label="Escribe tu mensaje"
+              ></textarea>
+              <button class="send-btn" id="send-btn" aria-label="Enviar mensaje">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PANEL MÚSICA ══ -->
+      <section class="panel" id="panel-music">
+        <div class="panel-inner">
+          <h2 class="panel-title">Sonidos para el alma</h2>
+          <p class="panel-subtitle">Elige un sonido que te ayude a relajarte. Puedes escucharlo mientras chateas.</p>
+
+          <div class="sound-grid">
+            <button class="sound-card" data-sound="rain" data-label="Lluvia">
+              <span class="sound-icon">🌧️</span>
+              <span class="sound-name">Lluvia</span>
+              <span class="sound-playing hidden">▶ Reproduciendo</span>
+            </button>
+            <button class="sound-card" data-sound="white" data-label="Ruido blanco">
+              <span class="sound-icon">🌊</span>
+              <span class="sound-name">Ruido blanco</span>
+              <span class="sound-playing hidden">▶ Reproduciendo</span>
+            </button>
+            <button class="sound-card" data-sound="forest" data-label="Bosque">
+              <span class="sound-icon">🌲</span>
+              <span class="sound-name">Bosque</span>
+              <span class="sound-playing hidden">▶ Reproduciendo</span>
+            </button>
+            <button class="sound-card" data-sound="lofi" data-label="Lo-fi">
+              <span class="sound-icon">🎵</span>
+              <span class="sound-name">Lo-fi</span>
+              <span class="sound-playing hidden">▶ Reproduciendo</span>
+            </button>
+          </div>
+
+          <!-- Controles del reproductor -->
+          <div class="player-controls" id="player-controls">
+            <div class="player-now-playing">
+              <span id="now-playing-label">Ningún sonido seleccionado</span>
+            </div>
+            <div class="player-row">
+              <button class="play-pause-btn" id="play-pause-btn" disabled aria-label="Play/Pause">
+                <span id="play-icon">▶</span>
+              </button>
+              <div class="volume-control">
+                <span>🔈</span>
+                <input type="range" id="volume-slider" min="0" max="100" value="50" aria-label="Volumen" />
+                <span>🔊</span>
+              </div>
+            </div>
+            <div class="timer-row">
+              <label>Temporizador:</label>
+              <div class="timer-buttons">
+                <button class="timer-btn" data-minutes="10">10 min</button>
+                <button class="timer-btn" data-minutes="20">20 min</button>
+                <button class="timer-btn" data-minutes="30">30 min</button>
+                <button class="timer-btn" data-minutes="0">Apagar</button>
+              </div>
+              <span id="timer-display" class="timer-display hidden"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PANEL RESPIRACIÓN ══ -->
+      <section class="panel" id="panel-breathe">
+        <div class="panel-inner breathe-panel">
+          <h2 class="panel-title">Ejercicio de respiración</h2>
+          <p class="panel-subtitle">Sigue el ritmo del círculo. Respira sin prisa.</p>
+
+          <div class="breathe-container">
+            <div class="breathe-circle-outer">
+              <div class="breathe-circle" id="breathe-circle">
+                <span class="breathe-text" id="breathe-text">Inhala</span>
+              </div>
+            </div>
+            <div class="breathe-count" id="breathe-count">Ciclo 0 / 5</div>
+          </div>
+
+          <div class="breathe-controls">
+            <button class="btn-primary" id="breathe-start">Comenzar</button>
+            <button class="btn-secondary hidden" id="breathe-stop">Pausar</button>
+          </div>
+
+          <div class="breathe-info">
+            <div class="breathe-step"><span>4s</span> Inhala</div>
+            <div class="breathe-step"><span>4s</span> Mantén</div>
+            <div class="breathe-step"><span>6s</span> Exhala</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PANEL DIARIO ══ -->
+      <section class="panel" id="panel-diary">
+        <div class="panel-inner">
+          <h2 class="panel-title">Mi diario</h2>
+          <p class="panel-subtitle">Un espacio solo tuyo. Lo que escribas aquí se queda aquí.</p>
+
+          <div class="diary-compose">
+            <div class="diary-date" id="diary-date"></div>
+            <textarea
+              id="diary-input"
+              placeholder="¿Cómo te sientes hoy? Puedes escribir libremente…"
+              rows="6"
+              maxlength="2000"
+              aria-label="Escribe en tu diario"
+            ></textarea>
+            <div class="diary-actions">
+              <span class="diary-chars" id="diary-chars">0 / 2000</span>
+              <button class="btn-primary" id="diary-save">Guardar entrada</button>
+            </div>
+          </div>
+
+          <div class="diary-entries" id="diary-entries">
+            <!-- Las entradas se renderizan desde JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ══ PANEL AJUSTES ══ -->
+      <section class="panel" id="panel-settings">
+        <div class="panel-inner">
+          <h2 class="panel-title">Ajustes</h2>
+
+          <div class="settings-section">
+            <h3>Tu compañer@ de IA</h3>
+            <div class="form-group">
+              <label>Nombre de tu IA</label>
+              <input type="text" id="settings-ai-name" placeholder="Luna, Sol, Kai..." maxlength="20" />
+            </div>
+            <div class="form-group">
+              <label>Tu nombre</label>
+              <input type="text" id="settings-user-name" placeholder="Tu nombre..." maxlength="30" />
+            </div>
+            <div class="form-group">
+              <label>Personalidad</label>
+              <div class="personality-grid">
+                <button class="personality-btn" data-value="tranquila">🌙 Tranquila</button>
+                <button class="personality-btn" data-value="motivadora">⚡ Motivadora</button>
+                <button class="personality-btn" data-value="divertida">😄 Divertida</button>
+                <button class="personality-btn" data-value="neutra">🍃 Neutra</button>
+              </div>
+            </div>
+            <button class="btn-primary" id="settings-save">Guardar cambios</button>
+          </div>
+
+          <div class="settings-section">
+            <h3>Apariencia</h3>
+            <div class="toggle-row">
+              <span>Modo oscuro</span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="dark-mode-toggle" />
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Sesión</h3>
+            <button class="btn-danger" id="clear-session">Limpiar conversación</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL de frase calmante -->
+  <div class="quote-modal" id="quote-modal">
+    <div class="quote-modal-card">
+      <p id="quote-modal-text"></p>
+      <button class="btn-secondary" id="quote-close">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/breathe.js"></script>
+  <script src="js/diary.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
